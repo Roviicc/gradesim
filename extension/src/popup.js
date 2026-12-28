@@ -37,6 +37,20 @@ function showNotice(el, opts) {
 
 document.addEventListener('DOMContentLoaded', async () => {
   hydrateIcons();
+  const toolsPanel = document.querySelector('.popup-tools');
+  // Keep one live grade list so exclusions, open rows and grouping stay in sync.
+  $('showTools').addEventListener('click', () => {
+    toolsPanel.open = true;
+    toolsPanel.querySelector('summary').focus();
+    toolsPanel.scrollIntoView({ block: 'start' });
+  });
+  toolsPanel.addEventListener('toggle', () => {
+    $(toolsPanel.open ? 'toolSemesters' : 'homeSemesters').append($('gradesList'));
+    if (!toolsPanel.open) document.querySelector('.more-trigger').focus();
+  });
+  $('options').addEventListener('click', event => {
+    if (event.target.closest('button:not(#themeToggle), a')) $('options').hidePopover();
+  });
   const { theme } = await chrome.storage.local.get(['theme']);
   themeToggle($('themeToggle'), theme, next => chrome.storage.local.set({ theme: next }));
 
@@ -55,6 +69,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Terms: one quiet line on first run, the full text one tap away.
   const terms = modal($('termsDialog'));
+  $('readTerms').addEventListener('click', () => terms.open());
   const { termsAccepted, lastError } = await chrome.storage.local.get(['termsAccepted', 'lastError']);
   if (!termsAccepted) {
     $('termsNotice').replaceChildren(notice({
@@ -163,7 +178,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   loadGradesData();
   initializeSimpleCard();
-  $('refreshBtn').addEventListener('click', refreshGrades);
+  $('refreshBtn').addEventListener('click', async () => {
+    if ($('noData').classList.contains('first-open')) {
+      await chrome.storage.local.set({ termsAccepted: true });
+      $('termsNotice').replaceChildren();
+      $('noData').classList.remove('first-open');
+    }
+    await refreshGrades();
+  });
   wireBackup();
   wireClearData();
 
@@ -639,7 +661,7 @@ function displayGradesList(gradesBySemester, allCourses, holds = new Set()) {
     return b.localeCompare(a);
   });
 
-  listEl.replaceChildren(...sortedGroups.map((groupKey, i) => {
+  listEl.replaceChildren(...sortedGroups.map(groupKey => {
     const courses = groupedCourses[groupKey];
     const groupStats = calculateGroupGWA(courses);
     const hasHold = courses.some(c => holds.has(String(c.termId)));
@@ -647,14 +669,14 @@ function displayGradesList(gradesBySemester, allCourses, holds = new Set()) {
 
     return h('details', {
       class: 'semester-group list-card',
-      open: openGroups.get(groupKey) ?? i === 0,
+      open: openGroups.get(groupKey) ?? false,
       ontoggle: e => openGroups.set(groupKey, e.currentTarget.open),
     },
       h('summary', { class: 'semester-header' },
         icon('chevron'),
-        h('h3', { class: 'group-title' }, groupKey),
+        h('h3', { class: 'group-title' }, groupKey, h('small', {}, unitsText(groupStats.totalUnits))),
         h('span', { class: 'group-gwa-info' },
-          h('span', { class: 'group-gwa' }, groupStats.gwa > 0 ? `GWA ${groupStats.gwa.toFixed(4)}` : 'No GWA yet'),
+          h('span', { class: 'group-gwa' }, groupStats.gwa > 0 ? groupStats.gwa.toFixed(4) : 'No GWA yet'),
           status && status.qualified ? honorBadge(status.key) : null,
           status && !status.qualified ? h('span', { class: 'hint' }, status.label) : null)),
       courses.map(course => {
@@ -1922,7 +1944,7 @@ function drawHomeGwaCard(canvas, data) {
 const SYNC_ERROR_STATES = {
   'not-logged-in': {
     title: 'Signed out of AMIS',
-    emptyHint: 'Log in to AMIS in a tab, then press Refresh.',
+    emptyHint: 'Log in to AMIS in a tab, then come back and press Refresh grades.',
     banner: 'Signed out of AMIS. Showing your last saved grades — log in to AMIS, then press Refresh.',
     openAmis: true,
   },
@@ -1959,9 +1981,18 @@ function showSyncError(code) {
   syncError = code;
   const info = code ? SYNC_ERROR_STATES[code] : null;
   if (!$('noData').classList.contains('hidden')) {
+    const firstOpen = !info && Boolean($('termsNotice')?.firstElementChild);
+    $('noData').classList.toggle('first-open', firstOpen);
+    $('noData').classList.toggle('offline-art', code === 'amis-error');
+    if ($('refreshLabel')) $('refreshLabel').textContent = firstOpen ? 'Get my grades' : 'Refresh grades';
+    if (firstOpen) {
+      $('noDataTitle').textContent = 'See your GWA in one press';
+      $('noDataHint').textContent = 'GradeSim reads your grades from AMIS and keeps them in this browser. It sends them nowhere.';
+      return;
+    }
     const titleEl = $('noDataTitle');
     if (titleEl) titleEl.textContent = info ? info.title : 'No grades yet';
-    $('noDataHint').textContent = info ? info.emptyHint : 'Log in to AMIS in a tab, then press Refresh.';
+    $('noDataHint').textContent = info ? info.emptyHint : 'Log in to AMIS in a tab, then come back and press Refresh grades.';
     $('syncNotice').replaceChildren();
     return;
   }

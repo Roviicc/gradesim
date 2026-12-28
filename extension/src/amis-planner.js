@@ -1912,7 +1912,43 @@
   const host = element('div');
   const root = host.attachShadow({ mode: 'closed' });
   const style = element('style');
-  style.textContent = `:host{all:initial;font:14px/1.5 system-ui;color:#292524}button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #bd8618;outline-offset:3px}.launch{position:fixed;bottom:20px;right:20px;z-index:2147483646;border:0;border-radius:8px;padding:12px 18px;background:#7b1113;color:white;box-shadow:0 4px 14px #0003}dialog{position:fixed;inset:0;width:calc(100vw - 24px);height:calc(100dvh - 24px);max-width:none;max-height:none;margin:auto;padding:0;border:0;border-radius:8px;background:#faf9f6;color:#292524}dialog::backdrop{background:#0007}.panel{display:flex;flex-direction:column;height:100%}header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #d6d3d1}.brand{font-weight:700;margin-right:4px}.tabs{display:flex;gap:4px;margin-right:auto;background:#efede8;padding:3px;border-radius:8px}.tab{border:0;border-radius:6px;padding:5px 12px;background:transparent;color:#57534e;font-weight:500}.tab[aria-selected="true"]{background:white;color:#7b1113;font-weight:600;box-shadow:0 1px 2px #0001}header a{color:#7b1113}header .close{padding:6px 12px;border:1px solid #d6d3d1;border-radius:6px;background:white}.frames{flex:1;display:flex;min-height:0}iframe{width:100%;height:100%;flex:1;border:0;min-height:0}.status{margin:0;padding:6px 16px;font-size:12px;color:#57534e;border-bottom:1px solid #e7e5e4}[hidden]{display:none!important}@media(max-width:640px){header{gap:8px;flex-wrap:wrap}dialog{width:100vw;height:100dvh;border-radius:0}.tabs{order:3;width:100%;margin-right:0}.tab{flex:1}.brand{margin-right:auto}}`;
+  style.textContent = `
+    :host { all:initial; font:14px/1.5 system-ui,sans-serif; color:#1d1816; }
+    button,a { font:inherit; font-weight:600; }
+    button { cursor:pointer; color:inherit; }
+    button:focus-visible,a:focus-visible { outline:3px solid #bd8618; outline-offset:3px; }
+    .launch { position:fixed; inset:auto 24px 24px auto; z-index:2147483646; border:0; border-radius:16px; min-height:44px; padding:10px 20px; background:#791a18; color:white; box-shadow:0 2px 6px #0d0a0914,0 12px 32px #0d0a0924; }
+    .launch:disabled { opacity:.7; cursor:wait; }
+    dialog { position:fixed; inset:0; width:calc(100vw - 64px); height:calc(100dvh - 64px); max-width:none; max-height:none; margin:auto; padding:0; border:0; border-radius:24px; background:#f3f1f1; color:#1d1816; box-shadow:0 12px 32px #0d0a0924; }
+    dialog::backdrop { background:#0c0a0980; }
+    .panel { display:flex; flex-direction:column; height:100%; }
+    header { display:flex; align-items:center; gap:16px; padding:12px 20px; background:white; }
+    .brand { font-size:16px; font-weight:600; }
+    .tabs { display:flex; gap:4px; margin-right:auto; background:#e8e4e3; padding:4px; border-radius:16px; }
+    .tab { border:0; border-radius:12px; padding:8px 20px; background:transparent; color:#5b4f4b; }
+    .tab[aria-selected="true"] { background:white; color:#1d1816; box-shadow:0 1px 2px #0d0a091a,0 2px 8px #0d0a0914; }
+    header a { color:#821e1c; }
+    header .close { padding:8px 12px; border:0; border-radius:12px; background:#e8e4e3; }
+    .frames { flex:1; display:flex; min-height:0; }
+    iframe { width:100%; height:100%; flex:1; border:0; min-height:0; }
+    .status { margin:0; padding:6px 16px; font-size:12px; color:#5b4f4b; border-bottom:1px solid #e8e4e3; }
+    [hidden],.status:empty { display:none!important; }
+    @media(prefers-color-scheme:dark) {
+      dialog { color:#f3f1f1; background:#0c0a09; }
+      header,.tab[aria-selected="true"] { background:#1d1816; color:#f3f1f1; }
+      .tabs,header .close { background:#2b2422; }
+      .status,.tab { color:#cec6c3; }
+      header a { color:#ffa4a0; }
+      .launch { background:#bf3d37; }
+    }
+    @media(max-width:760px) {
+      header { gap:8px; flex-wrap:wrap; padding:12px; }
+      dialog { width:100vw; height:100dvh; border-radius:0; }
+      .tabs { order:3; width:100%; margin:0; }
+      .tab { flex:1; padding:8px; }
+      .brand { margin-right:auto; }
+    }
+  `;
   root.append(style);
   const launcher = element('button', 'Open planner');
   launcher.className = 'launch';
@@ -1980,7 +2016,7 @@
     const panel = element('div');
     panel.className = 'panel';
     const header = element('header');
-    const brand = element('strong', 'GradeSim');
+    const brand = element('strong', 'Elbi GradeSim');
     brand.className = 'brand';
 
     const tablist = element('div');
