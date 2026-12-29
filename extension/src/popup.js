@@ -491,7 +491,7 @@ function unitsPassedStat(courses) {
   if (u.hk > 0 || u.hkRequired > 0 || u.nstp > 0 || u.nstpRequired > 0) {
     const hkText = u.hkRequired ? `${u.hk}/${u.hkRequired}` : String(u.hk);
     const nstpText = u.nstpRequired ? `${u.nstp}/${u.nstpRequired}` : String(u.nstp);
-    row.append(h('p', { class: 'hint non-gwa-units' }, `HK ${hkText} · NSTP ${nstpText} (not in GWA)`));
+    row.append(h('p', { class: 'hint non-gwa-units' }, `HK ${hkText}, NSTP ${nstpText} (not in GWA)`));
   }
   return row;
 }
@@ -549,10 +549,10 @@ function displayGradesData(courses) {
     const parts = [];
     if (totalUnits > 0) parts.push(unitsText(totalUnits));
     if (honor) parts.push(`${honor.name} track`);
-    overallMetaEl.textContent = parts.join(' · ');
+    overallMetaEl.textContent = parts.join(', ');
   }
 
-  $('latestSemGwa').replaceChildren(latestSem && stat('Latest sem GWA', latestSem.gwa.toFixed(4), { note: latestSem.scholar ? `${latestSem.label} · ${latestSem.scholar}` : latestSem.label }));
+  $('latestSemGwa').replaceChildren(latestSem && stat('Latest sem GWA', latestSem.gwa.toFixed(4), { note: latestSem.scholar ? `${latestSem.label}, ${latestSem.scholar}` : latestSem.label }));
   $('gwaStats').replaceChildren(...flat([
     unitsPassedStat(courses),
     excludedCount > 0 && stat('Left out', `${plural(excludedCount, 'course')}, ${unitsText(excludedUnits)}`, { variant: 'row' }),
@@ -1318,7 +1318,7 @@ async function drawSimpleGwaCard(canvas, data) {
   ctx.stroke();
 
   ctx.textAlign = 'center';
-  const headerLine = data.program ? `${data.termLabel}  ·  ${data.program}` : data.termLabel;
+  const headerLine = data.program ? `${data.termLabel}, ${data.program}` : data.termLabel;
   ctx.font = `600 34px ${font}`;
   ctx.fillStyle = MUTED;
   ctx.fillText(headerLine, cx, 492, cardW - 120);
@@ -1385,7 +1385,7 @@ async function drawSimpleGwaCard(canvas, data) {
 
   if (data.amis) {
     ctx.font = `600 26px ${font}`;
-    const label = `From AMIS · ${data.amis}`;
+    const label = `From AMIS, ${data.amis}`;
     const bw = Math.min(cardW - 120, ctx.measureText(label).width + 82);
     const bx = cx - bw / 2, by = 1460;
     ctx.fillStyle = '#ecf7f0';
